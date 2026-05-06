@@ -516,7 +516,22 @@ Lấy bảng RICE từ Workshop 1. Sắp xếp 5 tính năng vào 3 cột:
 | LATER honest "có thể bỏ" | LATER cam kết chắc chắn |
 | Không có ngày tháng | Có deadline cụ thể |
 
+#### [WORKBOOK] KẾT QUẢ THỰC HÀNH: Roadmap Now/Next/Later (Medical VLM Copilot)
+
+## NOW
+**Vấn đề:** Bác sĩ chẩn đoán hình ảnh đang bị quá tải (chỉ có 2-3 phút/ca), dẫn đến nguy cơ sai sót cao và tốn quá nhiều thời gian cho việc nhập liệu lâm sàng thủ công.
+**Đang giải quyết:** Tự động hóa quy trình nhập liệu bằng AI Scanner (Laser effect) và hệ thống VLM dự thảo báo cáo X-quang sơ bộ trong 5 giây để bác sĩ chỉ việc kiểm duyệt và ký tên.
+
+## NEXT
+**Vấn đề:** Bác sĩ gặp khó khăn trong việc đối chiếu nhanh các phát hiện trong báo cáo của AI với hình ảnh thực tế, đồng thời AI chưa thích nghi được với văn phong/quy chuẩn riêng của từng bệnh viện.
+**Sẽ làm:** Triển khai tính năng Interactive ROI (hover text để highlight vùng tổn thương trên ảnh) và xây dựng hệ thống RAG để AI "học" từ các bản hiệu chỉnh thực tế của bác sĩ.
+
+## LATER
+**Vấn đề:** Quy trình chẩn đoán hình ảnh hiện tại vẫn tách biệt, chưa tận dụng được tối đa các kênh giao tiếp rảnh tay (voice) và dữ liệu bệnh sử đa phương thức.
+**Có thể làm:** Nghiên cứu trợ lý giọng nói AI (Voice AI) chuyên dụng cho phòng tối và tính năng hội chẩn đa phương thức (Multimodal analysis). *(Lưu ý: Đây là tầm nhìn dài hạn, có thể điều chỉnh hoặc loại bỏ nếu RICE score không cải thiện).*
+
 ---
+
 
 ### 3.3 Workshop 3 — Viết OKR cho NOW (15 phút)
 
@@ -556,7 +571,20 @@ Nhìn cột **NOW** trong roadmap (Workshop 2). Viết OKR cho 1 quý tới.
 | KR aspirational 1.5-2x baseline | KR safely achievable hoặc 10x ảo |
 | Ngôn ngữ business | "Model accuracy" / "Latency < 100ms" |
 
+#### [WORKBOOK] KẾT QUẢ THỰC HÀNH: OKRs cho giai đoạn NOW (Quý 1)
+
+**Objective (O):** Trở thành trợ lý chẩn đoán không thể thiếu, giải phóng bác sĩ khỏi áp lực quá tải báo cáo và nhập liệu.
+
+**Key Results (KRs):**
+
+| KR | Loại | Chỉ số mục tiêu |
+|---|---|---|
+| **KR1** | Leading | 80% bác sĩ tại bệnh viện pilot sử dụng trợ lý AI để soạn thảo báo cáo cho ít nhất 15 ca X-quang mỗi ngày. |
+| **KR2** | Lagging | Giảm trung bình 40% thời gian bác sĩ phải bỏ ra để hoàn thiện một hồ sơ chẩn đoán (từ ~3 phút xuống dưới 1.8 phút). |
+| **KR3** | Quality | Tỷ lệ bác sĩ chấp nhận ≥ 90% nội dung dự thảo của AI mà không cần chỉnh sửa lớn (Chỉ số hài lòng NPS nội bộ ≥ 60). |
+
 ---
+
 
 ### 3.4 Workshop 4 — Dependency Map (15 phút)
 
@@ -605,7 +633,34 @@ Ví dụ điển hình:
 | Critical Path có Legal Compliance | Critical Path bỏ qua legal/compliance |
 | UI/Marketing parallel với Critical | UI design nằm trên Critical Path |
 
+#### [WORKBOOK] KẾT QUẢ THỰC HÀNH: Dependency Map & Critical Path (Medical VLM Copilot)
+
+## 1. External Dependencies (3 rủi ro chí mạng)
+
+| Dependency | Tier | Worst-case Scenario | Plan B (Fallback) | Cost |
+|---|---|---|---|---|
+| **OpenAI / Foundation VLM** | 🔴 Tier 1 | API sập hoặc siết Rate Limit đột ngột khiến bác sĩ phải chờ > 2 phút/ca. | Switch sang Anthropic Claude hoặc Gemini 1.5 Pro qua abstraction layer (đã code & test sẵn). | 1 tuần dev + tăng 20% chi phí API. |
+| **Bệnh viện (HIS/PACS API)** | 🟡 Tier 2 | Bệnh viện nâng cấp hệ thống và ngắt kết nối API hiện tại không báo trước. | Dùng giải pháp "Smart Upload" thủ công (drag & drop file DICOM) làm phương án dự phòng. | 2 tuần dev để hoàn thiện UI upload sơ cua. |
+| **HIPAA / Data Privacy** | 🔴 Tier 1 | Quy định pháp luật thay đổi buộc phải chạy On-premise hoàn toàn. | Triển khai mô hình Local LLM (Llama 3 / Qwen) trên server riêng của bệnh viện. | 3 tháng dev + chi phí đầu tư GPU server. |
+
+## 2. Critical Path (Chuỗi công việc không thể chậm trễ)
+
+**Danh sách Task cho giai đoạn NOW:**
+1. **DICOM Data Pipeline**: Kết nối server PACs bệnh viện (Critical)
+2. **Data Anonymization**: Ẩn danh dữ liệu bệnh nhân chuẩn HIPAA (Critical)
+3. **Model Fine-tuning**: Huấn luyện VLM hiểu thuật ngữ chuyên môn (Critical)
+4. **UI/UX Integration**: Tích hợp trình soạn thảo báo cáo & ROI (Critical)
+5. **Pilot Launch**: Triển khai tại Vinmec & đào tạo bác sĩ (Launch)
+6. *UI Scanner Laser Animation*: (Non-critical - có buffer)
+7. *Marketing Landing Page*: (Non-critical - có buffer)
+
+**Critical Path:** 
+`DICOM Data Pipeline → Data Anonymization → VLM Fine-tuning → UI Integration → Pilot Launch`
+
+*Lưu ý chiến thuật: Tuyệt đối không để Engineer tập trung làm Laser Animation hay Landing Page khi DICOM Pipeline chưa thông.*
+
 ---
+
 
 ### 3.5 Đóng gói Milestone 1 Package (25 phút)
 
